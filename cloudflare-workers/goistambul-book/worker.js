@@ -94,7 +94,7 @@ if(heroEnd>0){html=html.slice(0,heroEnd+10)+VIDEO+html.slice(heroEnd+10);}
 else{var fi0=html.lastIndexOf("</footer>");if(fi0>=0)html=html.slice(0,fi0)+VIDEO+html.slice(fi0);}
 var fi=html.lastIndexOf("</footer>");
 if(fi>=0)html=html.slice(0,fi)+FOOTLINKS+html.slice(fi);
-var ei=html.lastIndexOf("</body>");
+if(u.pathname==="/rezervasyon"){var logoScript='<script>(function(){function linkLogo(){document.querySelectorAll("img").forEach(function(img){var s=(img.getAttribute("src")||"")+" "+(img.getAttribute("alt")||"")+" "+(img.className&&typeof img.className==="string"?img.className:"");if(!/logo/i.test(s))return;var a=img.closest("a");if(a){a.setAttribute("href","/");a.removeAttribute("target");a.setAttribute("aria-label","Go Istambul ana sayfa");}else{var w=document.createElement("a");w.href="/";w.setAttribute("aria-label","Go Istambul ana sayfa");img.parentNode.insertBefore(w,img);w.appendChild(img);}});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",linkLogo);else linkLogo();})();<\/script>';var lp=html.lastIndexOf("</body>");if(lp>=0)html=html.slice(0,lp)+logoScript+html.slice(lp);}var ei=html.lastIndexOf("</body>");
 if(ei>=0)html=html.slice(0,ei)+bar(price)+THEME_JS+CLEAN+(u.pathname==="/"?HOME_ONLY:"")+html.slice(ei);
 return new Response(html,{status:r.status,headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=60"}});
 }};
