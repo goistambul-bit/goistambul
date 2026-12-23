@@ -66,9 +66,9 @@ return pair(id);
 });
 html=html.replace(/<a([^>]*class="[^"]*btn--wa[^"]*"[^>]*)>[\s\S]*?<\/a>/g,function(m,attrs){
 var a=attrs.replace(/\s*wa-pk/g,"").replace(/\s*data-pk="[^"]*"/g,"").replace(/\s*target="_blank"/g,"").replace(/\s*rel="noopener"/g,"").replace(/\s*style="[^"]*"/g,"");
-return "<a"+a+' style="background:#C9A227;color:#060c1f;border-color:#C9A227">Book</a>';
+return "<a"+a+' style="background:#C9A227;color:#060c1f;border-color:#C9A227">BOOK NOW</a>';
 });
-html=html.split("Book on WhatsApp").join("Book");
+html=html.split("Book on WhatsApp").join("BOOK NOW");
 html=html.split("Your night on the Bosphorus is one message away").join("Book your Bosphorus dinner cruise");
 if(price!==24){
 html=html.split("\u20ac24").join("\u20ac"+price);
