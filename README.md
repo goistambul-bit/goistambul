@@ -1,20 +1,20 @@
-# Go Istambul — Kaynak Kod Paketi
+# Go Istambul — Cloudflare kaynak arşivi
 
-Bu depo, Go Istambul web sitesiyle ilişkili Cloudflare Worker kaynaklarını ve site dosyalarını içerir.
+Bu dal, Go Istambul alan adında hâlihazırda dağıtılmış altı Cloudflare Worker'ın kaynak kodlarını `cloudflare-workers/` altında saklar. Bu kaynaklar Cloudflare API'sinden alınmıştır; ZIP içindeki örnek Pages dosyaları canlı sitenin eksiksiz kaynağı olarak kabul edilmemiştir.
 
 ## Dizinler
-- `site/`: Ana sayfa ve Pages Worker yapılandırmaları.
-- `worker/`: Rezervasyon Worker'ı ve Wrangler yapılandırması.
-- `export/`: Blog, ana sayfa proxy, logo, SEO ve tur Worker kaynakları.
+- `cloudflare-workers/goistambul-book/worker.js` — ana sayfa proxy'si ve rezervasyon CTA'ları.
+- `cloudflare-workers/goistambul-rezervasyon/worker.js` — rezervasyon formu, API ve yönetim paneli.
+- `cloudflare-workers/goistambul-tours/worker.js` — tur sayfaları.
+- `cloudflare-workers/goistambul-blog/worker.js` — blog.
+- `cloudflare-workers/goistambul-seo/worker.js` — SEO sayfaları ve sitemap.
+- `cloudflare-workers/goistambul-logo/worker.js` — logo sunumu.
 
 ## Güvenlik
-- Yönetici parolaları, API anahtarları ve erişim tokenları depoya eklenmez.
-- Gerekli gizli değerleri Cloudflare Worker Secrets üzerinden tanımlayın.
-- SEO doğrulama anahtarı kaynak koddan çıkarıldı. Gerekiyorsa güvenli bir yapılandırma değeri olarak yeniden ayarlayın.
-- Önceden paylaşılmış erişim bilgilerini iptal edip yenileyin.
+- Cloudflare secret değerleri bu depoya dahil edilmez.
+- Rezervasyon Worker'ındaki `ADMIN_PASS` ve `RESEND_API_KEY` secret olarak Cloudflare'da tanımlıdır.
+- KV rezervasyon verileri mevcut Cloudflare namespace'inde tutulur.
+- Canlı Worker'lar bu depodan otomatik deploy edilmez; değişiklikler önce test edilmelidir.
 
-## Rezervasyon Worker'ı
-`worker/wrangler.toml` içindeki KV Namespace ID ve değişkenleri hedef Cloudflare hesabında doğrulayın. `ADMIN_PASS` ve `RESEND_API_KEY` değerlerini Wrangler secrets olarak ekleyin.
-
-## Önemli
-Bu paket, README'nin tarif ettiği tüm Cloudflare Pages kaynaklarını içermeyebilir. Canlı ortama dağıtımdan önce Worker rotaları, KV namespace bağlantıları, servis binding'leri ve ortam değişkenleri kontrol edilmelidir.
+## Son değişiklik
+Ana sayfa Worker'ında WhatsApp CTA metni **BOOK NOW** olarak güncellendi. Bağlantı doğrudan `/rezervasyon` adresine gider.
