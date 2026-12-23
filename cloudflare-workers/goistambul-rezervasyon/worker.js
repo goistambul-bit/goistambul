@@ -83,7 +83,7 @@ if(!q||q.length<2)return [];
 if(!key)return [];
 var out=[];
 try{
-var url="https://api.geoapify.com/v1/geocode/autocomplete?text="+encodeURIComponent(q)+"&filter=rect:28.40,40.75,29.50,41.35&bias=proximity:28.9784,41.0082&limit=8&lang="+(lang||"en")+"&apiKey="+encodeURIComponent(key);
+var url="https://api.geoapify.com/v1/geocode/autocomplete?text="+encodeURIComponent(q)+"&filter=rect:28.40,40.75,29.50,41.35&bias=proximity:28.9784,41.0082&limit=20&lang="+(lang||"en")+"&apiKey="+encodeURIComponent(key);
 var r=await fetch(url,{headers:{"accept":"application/json"}});
 if(!r.ok)return [];
 var j=await r.json();
