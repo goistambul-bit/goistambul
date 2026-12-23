@@ -80,15 +80,21 @@ export default {async fetch(request,env){
 var u=new URL(request.url);var p=u.pathname;
 if(p==="/api/places"&&request.method==="GET"){
  var query=String(u.searchParams.get("q")||"").trim();
- if(query.length<3)return jn({features:[]});
- if(query.length>120)query=query.slice(0,120);
+ if(query.length<2)return jn({features:[]});
+ if(query.length>100)query=query.slice(0,100);
  try{
   var lang=String(u.searchParams.get("lang")||"en").slice(0,2);
-  var endpoint="https://photon.komoot.io/api/?q="+encodeURIComponent(query)+"&lat=41.0082&lon=28.9784&limit=10&lang="+encodeURIComponent(lang)+"&bbox=27.9,40.7,29.9,41.7";
-  var upstream=await fetch(endpoint,{headers:{"Accept":"application/json","User-Agent":"GoIstambulReservation/1.0"}});
-  if(!upstream.ok)return jn({features:[],error:"places_unavailable"},502);
-  var payload=await upstream.json();
-  var features=(payload.features||[]).filter(function(f){var p=f.properties||{};var country=String(p.country||"").toLowerCase();return !country||country.indexOf("turkey")>=0||country.indexOf("türkiye")>=0;}).slice(0,8).map(function(f){var p=f.properties||{},c=f.geometry&&f.geometry.coordinates||[];var parts=[p.name,p.housenumber&&p.street?p.housenumber+" "+p.street:p.street,p.suburb||p.district||p.neighbourhood,p.city||p.county,p.postcode,p.country].filter(Boolean);return {name:p.name||"Location",address:parts.join(", "),lat:c[1]||null,lng:c[0]||null,placeId:(p.osm_type||"osm")+":"+(p.osm_id||""),category:p.osm_value||p.type||""};});
+  var queries=[query,query+" Istanbul Turkey"];
+  var payload={features:[]};
+  for(var qi=0;qi<queries.length;qi++){
+   var endpoint="https://photon.komoot.io/api/?q="+encodeURIComponent(queries[qi])+"&lat=41.0082&lon=28.9784&limit=20&lang="+encodeURIComponent(lang);
+   var upstream=await fetch(endpoint,{headers:{"Accept":"application/json","User-Agent":"GoIstambulReservation/1.0"}});
+   if(!upstream.ok)continue;
+   var candidate=await upstream.json();
+   var list=(candidate.features||[]).filter(function(f){var p=f.properties||{};var c=String(p.country||"").toLowerCase();var city=String(p.city||p.county||p.state||"").toLowerCase();var isTurkey=!c||c.indexOf("turkey")>=0||c.indexOf("türkiye")>=0;var isIstanbul=!city||city.indexOf("istanbul")>=0;return isTurkey&&isIstanbul;});
+   if(list.length){payload.features=list;break;}
+  }
+  var features=(payload.features||[]).slice(0,8).map(function(f){var p=f.properties||{},c=f.geometry&&f.geometry.coordinates||[];var parts=[p.name,p.housenumber&&p.street?p.housenumber+" "+p.street:p.street,p.suburb||p.district||p.neighbourhood,p.city||p.county||"İstanbul",p.postcode,p.country||"Türkiye"].filter(Boolean);return {name:p.name||"Location",address:parts.join(", "),lat:c[1]||null,lng:c[0]||null,placeId:(p.osm_type||"osm")+":"+(p.osm_id||""),category:p.osm_value||p.type||""};});
   return jn({features:features,attribution:"© OpenStreetMap contributors · Photon"});
  }catch(err){return jn({features:[],error:"places_unavailable"},502);}
 }
