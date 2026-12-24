@@ -11,22 +11,6 @@ const json = (data, status=200) => new Response(JSON.stringify(data), {status, h
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+"T00:00:00Z")) && value >= new Date().toISOString().slice(0,10);
 const id = () => "GIT-"+new Date().getUTCFullYear()+"-"+crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
-async function adminAuthorized(request, env) {
-  const header=request.headers.get("authorization")||"";
-  if(!env.ADMIN_SALT || !env.ADMIN_HASH || !header.startsWith("Basic ")) return false;
-  try {
-    const decoded=atob(header.slice(6));
-    const password=decoded.slice(decoded.indexOf(":")+1);
-    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(env.ADMIN_SALT+password));
-    const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
-    let diff=0; for(let i=0;i<env.ADMIN_HASH.length;i++) diff|=actual.charCodeAt(i)^env.ADMIN_HASH.charCodeAt(i);
-    return diff===0;
-  } catch { return false; }
-}
-function adminPage(bookings) {
-  const rows=bookings.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(b=>`<tr><td>${esc(b.reference)}</td><td>${esc(b.name)}<small>${esc(b.phone)} · ${esc(b.email||"")}</small></td><td>${esc(b.pickup)} → ${esc(b.dropoff)}</td><td>${esc(b.date)} ${esc(b.time)}</td><td>${esc(b.vehicle)}</td><td>${esc(b.passengers)} / ${esc(b.luggage)}</td><td><strong>${esc(b.status)}</strong></td><td><form method="post" action="/admin/status"><input type="hidden" name="reference" value="${esc(b.reference)}"><select name="status"><option value="pending" ${b.status==="pending"?"selected":""}>Pending</option><option value="confirmed" ${b.status==="confirmed"?"selected":""}>Confirmed</option><option value="cancelled" ${b.status==="cancelled"?"selected":""}>Cancelled</option></select><button>Save</button></form></td></tr>`).join("");
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Go Istanbul Transfer Admin</title><style>body{margin:0;background:#071426;color:#edf1f8;font:14px system-ui;padding:24px}h1{color:#d9b75b}p{color:#aab6c8}table{width:100%;border-collapse:collapse;background:#0d1d32}th,td{text-align:left;padding:12px;border-bottom:1px solid #243751;vertical-align:top}th{color:#d9b75b}small{display:block;color:#aab6c8;margin-top:4px}select,button{padding:7px;background:#10253e;color:white;border:1px solid #b99543;border-radius:5px}button{background:#b99543;color:#081629;font-weight:700;cursor:pointer}a{color:#d9b75b}.wrap{overflow:auto}</style><h1>GO ISTANBUL · TRANSFER REQUESTS</h1><p>Private operational panel · ${bookings.length} request(s). Prices and vehicle availability must be confirmed manually.</p><div class="wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Route</th><th>Date / Time</th><th>Vehicle</th><th>Passengers / Bags</th><th>Status</th><th>Update</th></tr></thead><tbody>${rows||"<tr><td colspan=8>No requests yet.</td></tr>"}</tbody></table></div></html>`;
-}
 export default {
  async fetch(request, env) {
   const url=new URL(request.url), path=url.pathname;
@@ -59,23 +43,6 @@ export default {
    if(booking.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(booking.email)) return json({error:"invalid_email"},400);
    await env.TRANSFERS.put("booking:"+booking.reference,JSON.stringify(booking),{expirationTtl:31536000});
    return json({ok:true,reference:booking.reference,status:"pending"},201);
-  }
-  if(path==="/admin" || path==="/admin/status") {
-   if(!await adminAuthorized(request,env)) return new Response("Admin login required",{status:401,headers:{"www-authenticate":'Basic realm="Go Istanbul Transfer Admin", charset="UTF-8"',"content-type":"text/plain; charset=utf-8"}});
-   if(path==="/admin/status" && request.method==="POST") {
-    const origin=request.headers.get("Origin"); if(origin && origin!==url.origin) return new Response("Forbidden",{status:403});
-    const form=await request.formData(), reference=String(form.get("reference")||""), status=String(form.get("status")||"");
-    if(!/^GIT-\d{4}-[A-F0-9]{8}$/.test(reference)||!["pending","confirmed","cancelled"].includes(status)) return new Response("Invalid request",{status:400});
-    const key="booking:"+reference, saved=await env.TRANSFERS.get(key,"json");
-    if(!saved) return new Response("Not found",{status:404});
-    saved.status=status; saved.updatedAt=new Date().toISOString();
-    await env.TRANSFERS.put(key,JSON.stringify(saved),{expirationTtl:31536000});
-    return Response.redirect(new URL("/admin",url).toString(),303);
-   }
-   const list=await env.TRANSFERS.list({prefix:"booking:",limit:1000});
-   const bookings=[];
-   for(const item of list.keys){const value=await env.TRANSFERS.get(item.name,"json");if(value)bookings.push(value);}
-   return new Response(adminPage(bookings),{headers:HEADERS});
   }
   return new Response("Not found",{status:404,headers:{"content-type":"text/plain; charset=utf-8"}});
  }
