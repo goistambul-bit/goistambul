@@ -53,7 +53,8 @@ export default {
     name:clean(body.name,100),phone:clean(body.phone,30),email:clean(body.email,160),
     language:["en","tr","ru","ar","es"].includes(body.language)?body.language:"en"
    };
-   if(!booking.pickup||!booking.dropoff||!validDate(booking.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(booking.time)||!booking.name||booking.phone.replace(/\D/g,"").length<8||!["Economy","Business","VIP Minivan"].includes(booking.vehicle)||!Number.isInteger(booking.passengers)||booking.passengers<1||booking.passengers>8||!Number.isInteger(booking.luggage)||booking.luggage<0||booking.luggage>8) return json({error:"invalid_fields"},400);
+   const capacity={Economy:{passengers:3,luggage:2},Business:{passengers:3,luggage:3},"VIP Minivan":{passengers:7,luggage:7}}[booking.vehicle];
+   if(!capacity||!booking.pickup||!booking.dropoff||!validDate(booking.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(booking.time)||!booking.name||booking.phone.replace(/\D/g,"").length<8||!["Economy","Business","VIP Minivan"].includes(booking.vehicle)||!Number.isInteger(booking.passengers)||booking.passengers<1||booking.passengers>capacity.passengers||!Number.isInteger(booking.luggage)||booking.luggage<0||booking.luggage>capacity.luggage) return json({error:"invalid_fields"},400);
    if(booking.tripType==="return" && (!validDate(booking.returnDate)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(booking.returnTime)||booking.returnDate<booking.date)) return json({error:"invalid_return"},400);
    if(booking.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(booking.email)) return json({error:"invalid_email"},400);
    await env.TRANSFERS.put("booking:"+booking.reference,JSON.stringify(booking),{expirationTtl:31536000});
@@ -62,6 +63,7 @@ export default {
   if(path==="/admin" || path==="/admin/status") {
    if(!await adminAuthorized(request,env)) return new Response("Admin login required",{status:401,headers:{"www-authenticate":'Basic realm="Go Istanbul Transfer Admin", charset="UTF-8"',"content-type":"text/plain; charset=utf-8"}});
    if(path==="/admin/status" && request.method==="POST") {
+    const origin=request.headers.get("Origin"); if(origin && origin!==url.origin) return new Response("Forbidden",{status:403});
     const form=await request.formData(), reference=String(form.get("reference")||""), status=String(form.get("status")||"");
     if(!/^GIT-\d{4}-[A-F0-9]{8}$/.test(reference)||!["pending","confirmed","cancelled"].includes(status)) return new Response("Invalid request",{status:400});
     const key="booking:"+reference, saved=await env.TRANSFERS.get(key,"json");
