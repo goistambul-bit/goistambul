@@ -9,7 +9,7 @@ const HEADERS = {
 };
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers: {"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const validDate = (value) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+"T00:00:00Z"));
+const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+"T00:00:00Z"));
 const id = () => "GIT-"+new Date().getUTCFullYear()+"-"+crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
 async function adminAuthorized(request, env) {
   const header=request.headers.get("authorization")||"";
@@ -46,9 +46,9 @@ export default {
     name:clean(body.name,100),phone:clean(body.phone,30),email:clean(body.email,160),
     language:["en","tr","ru","ar","es"].includes(body.language)?body.language:"en"
    };
-   if(!booking.pickup||!booking.dropoff||!validDate(booking.date)||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(booking.time)||!booking.name||booking.phone.replace(/\\D/g,"").length<8||!["Economy","Business","VIP Minivan"].includes(booking.vehicle)||!Number.isInteger(booking.passengers)||booking.passengers<1||booking.passengers>8||!Number.isInteger(booking.luggage)||booking.luggage<0||booking.luggage>8) return json({error:"invalid_fields"},400);
-   if(booking.tripType==="return" && (!validDate(booking.returnDate)||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(booking.returnTime)||booking.returnDate<booking.date)) return json({error:"invalid_return"},400);
-   if(booking.email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(booking.email)) return json({error:"invalid_email"},400);
+   if(!booking.pickup||!booking.dropoff||!validDate(booking.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(booking.time)||!booking.name||booking.phone.replace(/\D/g,"").length<8||!["Economy","Business","VIP Minivan"].includes(booking.vehicle)||!Number.isInteger(booking.passengers)||booking.passengers<1||booking.passengers>8||!Number.isInteger(booking.luggage)||booking.luggage<0||booking.luggage>8) return json({error:"invalid_fields"},400);
+   if(booking.tripType==="return" && (!validDate(booking.returnDate)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(booking.returnTime)||booking.returnDate<booking.date)) return json({error:"invalid_return"},400);
+   if(booking.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(booking.email)) return json({error:"invalid_email"},400);
    await env.TRANSFERS.put("booking:"+booking.reference,JSON.stringify(booking),{expirationTtl:31536000});
    return json({ok:true,reference:booking.reference,status:"pending"},201);
   }
@@ -56,7 +56,7 @@ export default {
    if(!await adminAuthorized(request,env)) return new Response("Admin login required",{status:401,headers:{"www-authenticate":'Basic realm="Go Istanbul Transfer Admin", charset="UTF-8"',"content-type":"text/plain; charset=utf-8"}});
    if(path==="/admin/status" && request.method==="POST") {
     const form=await request.formData(), reference=String(form.get("reference")||""), status=String(form.get("status")||"");
-    if(!/^GIT-\\d{4}-[A-F0-9]{8}$/.test(reference)||!["pending","confirmed","cancelled"].includes(status)) return new Response("Invalid request",{status:400});
+    if(!/^GIT-\d{4}-[A-F0-9]{8}$/.test(reference)||!["pending","confirmed","cancelled"].includes(status)) return new Response("Invalid request",{status:400});
     const key="booking:"+reference, saved=await env.TRANSFERS.get(key,"json");
     if(!saved) return new Response("Not found",{status:404});
     saved.status=status; saved.updatedAt=new Date().toISOString();
