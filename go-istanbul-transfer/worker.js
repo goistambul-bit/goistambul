@@ -11,10 +11,19 @@ const json = (data, status=200) => new Response(JSON.stringify(data), {status, h
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+"T00:00:00Z")) && value >= new Date().toISOString().slice(0,10);
 const id = () => "GIT-"+new Date().getUTCFullYear()+"-"+crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
-async function adminAuthorized(request, env) {
+const ADMIN_SALT="35f9eb088829879e90cb4608ac586418";
+const ADMIN_HASH="93807dc2e3e2f9f5325ff5a03869ba9b37ca716fec2d430e5304d588b758c2ec";
+async function adminAuthorized(request) {
   const header=request.headers.get("authorization")||"";
-  if(!env.ADMIN_PASSWORD || !header.startsWith("Basic ")) return false;
-  try { const decoded=atob(header.slice(6)); const password=decoded.slice(decoded.indexOf(":")+1); return password===env.ADMIN_PASSWORD; } catch { return false; }
+  if(!header.startsWith("Basic ")) return false;
+  try {
+    const decoded=atob(header.slice(6));
+    const password=decoded.slice(decoded.indexOf(":")+1);
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ADMIN_SALT+password));
+    const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+    let diff=0; for(let i=0;i<ADMIN_HASH.length;i++) diff|=actual.charCodeAt(i)^ADMIN_HASH.charCodeAt(i);
+    return diff===0;
+  } catch { return false; }
 }
 function adminPage(bookings) {
   const rows=bookings.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(b=>`<tr><td>${esc(b.reference)}</td><td>${esc(b.name)}<small>${esc(b.phone)} · ${esc(b.email||"")}</small></td><td>${esc(b.pickup)} → ${esc(b.dropoff)}</td><td>${esc(b.date)} ${esc(b.time)}</td><td>${esc(b.vehicle)}</td><td>${esc(b.passengers)} / ${esc(b.luggage)}</td><td><strong>${esc(b.status)}</strong></td><td><form method="post" action="/admin/status"><input type="hidden" name="reference" value="${esc(b.reference)}"><select name="status"><option value="pending" ${b.status==="pending"?"selected":""}>Pending</option><option value="confirmed" ${b.status==="confirmed"?"selected":""}>Confirmed</option><option value="cancelled" ${b.status==="cancelled"?"selected":""}>Cancelled</option></select><button>Save</button></form></td></tr>`).join("");
@@ -53,7 +62,7 @@ export default {
    return json({ok:true,reference:booking.reference,status:"pending"},201);
   }
   if(path==="/admin" || path==="/admin/status") {
-   if(!await adminAuthorized(request,env)) return new Response("Admin login required",{status:401,headers:{"www-authenticate":'Basic realm="Go Istanbul Transfer Admin", charset="UTF-8"',"content-type":"text/plain; charset=utf-8"}});
+   if(!await adminAuthorized(request)) return new Response("Admin login required",{status:401,headers:{"www-authenticate":'Basic realm="Go Istanbul Transfer Admin", charset="UTF-8"',"content-type":"text/plain; charset=utf-8"}});
    if(path==="/admin/status" && request.method==="POST") {
     const form=await request.formData(), reference=String(form.get("reference")||""), status=String(form.get("status")||"");
     if(!/^GIT-\d{4}-[A-F0-9]{8}$/.test(reference)||!["pending","confirmed","cancelled"].includes(status)) return new Response("Invalid request",{status:400});
