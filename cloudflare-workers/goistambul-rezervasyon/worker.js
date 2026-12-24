@@ -82,6 +82,13 @@ async function places(q,lang,key){
 if(!q||q.length<2)return [];
 if(!key)return [];
 var out=[];
+var official=[
+{name:"10 KARAKÖY İSTANBUL",addr:"Karaköy, Beyoğlu, İstanbul · Bakanlık belgeli konaklama tesisi",lat:null,lon:null,id:"ktb-istanbul-10-karakoy"},
+{name:"1207 HOTEL SPECIAL CLASS - SULTANAHMET",addr:"Sultanahmet, Fatih, İstanbul · Bakanlık belgeli konaklama tesisi",lat:null,lon:null,id:"ktb-istanbul-1207-hotel"},
+{name:"1314 OTEL",addr:"Arnavutköy, İstanbul · Turizm yatırımı belgeli; faal işletme durumu doğrulanmamıştır",lat:null,lon:null,id:"ktb-istanbul-1314-otel"}
+];
+var qn=q.toLocaleLowerCase("tr");
+for(var oi=0;oi<official.length;oi++){if(official[oi].name.toLocaleLowerCase("tr").indexOf(qn)>=0)out.push(official[oi]);}
 try{
 var url="https://api.geoapify.com/v1/geocode/autocomplete?text="+encodeURIComponent(q)+"&filter=rect:27.50,40.20,30.80,42.20&bias=proximity:28.9784,41.0082&limit=100&lang="+(lang||"en")+"&apiKey="+encodeURIComponent(key);
 var r=await fetch(url,{headers:{"accept":"application/json"}});
@@ -95,7 +102,8 @@ if(!nm)continue;
 out.push({name:nm,addr:p.address_line2||p.formatted||"",lat:p.lat,lon:p.lon,id:p.place_id||""});
 }
 }catch(e){}
-return out;
+var seen={};var unique=[];for(var ui=0;ui<out.length;ui++){var k=String(out[ui].name||"").toLocaleLowerCase("tr");if(!seen[k]){seen[k]=1;unique.push(out[ui]);}}
+return unique;
 }
 export default {async fetch(request,env){
 var u=new URL(request.url);var p=u.pathname;
