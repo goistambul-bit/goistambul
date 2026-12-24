@@ -88,7 +88,7 @@ setLang("en");
   const d=words();const required=['pickup','dropoff','date','time','customerName','customerPhone'];
   if(document.getElementById('returnDate').required)required.push('returnDate','returnTime');
   if(required.some(id=>!document.getElementById(id).value.trim())){msg.textContent=d.fail;msg.classList.add('show');return;}
-  if(!vehicle){msg.textContent=d.choose;msg.classList.add('show');document.getElementById('fleet').scrollIntoView({behavior:'smooth'});return;}
+  if(!vehicle){msg.textContent=d.choose;msg.classList.add('show');document.getElementById('vehicles').scrollIntoView({behavior:'smooth'});return;}
   const payload={
    tripType:document.querySelector('[data-trip].active')?.dataset.trip||'one',
    pickup:document.getElementById('pickup').value,
