@@ -34,7 +34,7 @@ h+="<div class='field'><label>"+esc(t.guestNames)+"</label><div id='names'></div
 h+="<div class='field'><label>"+esc(t.notes)+"</label><input id='notes' name='notes'></div>";
 h+="<button type='submit' id='btn'>"+esc(t.submit)+"</button><div class='msg' id='msg'></div></form>";
 h+="<div class='help'><h3>"+esc(t.help)+"</h3><a href='https://wa.me/905065878380'>"+esc(t.helpWa)+"</a><a href='tel:+905065878380'>"+esc(t.helpCall)+"</a><a href='mailto:goistambul@goistambul.com'>"+esc(t.helpMail)+"</a><br><a href='/blog'>"+esc(t.helpBlog)+" &rarr;</a></div>";
-h+="</div>"+T+";(function(){var f=document.getElementById('f');function u(){var v=f.elements['payMode'].value;document.getElementById('lnow').className=v==='now'?'on':'';document.getElementById('llater').className=v==='later'?'on':'';}f.elements['payMode'].forEach(function(r){r.addEventListener('change',u)});u();})();</script>";
+h+="</div><script>"+T+";(function(){var f=document.getElementById('f');function u(){var v=f.elements['payMode'].value;document.getElementById('lnow').className=v==='now'?'on':'';document.getElementById('llater').className=v==='later'?'on':'';}f.elements['payMode'].forEach(function(r){r.addEventListener('change',u)});u();})();</script>";
 h+="<script>"+HOTEL_JS+"</script>";
 h+="<script src='/app.js' defer></script></body></html>";
 return h;
