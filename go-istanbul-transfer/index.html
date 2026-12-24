@@ -34,6 +34,10 @@
 <div class="field wide"><label for="flight" data-i18n="flight">FLIGHT NUMBER (OPTIONAL)</label><input id="flight" placeholder="e.g. TK 1234"></div>
 <div class="field returnfields" id="returnDateField"><label for="returnDate" data-i18n="returndate">RETURN DATE</label><input id="returnDate" type="date"></div>
 <div class="field returnfields" id="returnTimeField"><label for="returnTime" data-i18n="returntime">RETURN TIME</label><input id="returnTime" type="time"></div>
+</div><div class="fields" style="margin-top:18px">
+<div class="field"><label for="customerName">FULL NAME</label><input id="customerName" autocomplete="name" maxlength="100" required placeholder="Your full name"></div>
+<div class="field"><label for="customerPhone">PHONE / WHATSAPP</label><input id="customerPhone" type="tel" autocomplete="tel" maxlength="30" required placeholder="+90 5xx xxx xx xx"></div>
+<div class="field wide"><label for="customerEmail">EMAIL (OPTIONAL)</label><input id="customerEmail" type="email" autocomplete="email" maxlength="160" placeholder="you@example.com"></div>
 </div><div class="bookbottom"><div class="hint" data-i18n="hint">Your details are only used to prepare your transfer request.<br>Final availability and price are confirmed by our team.</div><button class="goldbtn" type="submit" data-i18n="continue">CONTINUE TO VEHICLES →</button></div><div class="toast" id="formMessage" role="status" aria-live="polite"></div></form></div></section>
 <section class="section wrap" id="vehicles"><div class="sectionhead"><div class="eyebrow" data-i18n="fleeteyebrow">Travel your way</div><h2 data-i18n="fleettitle">Choose your comfort</h2><p data-i18n="fleetintro">From efficient city transfers to spacious VIP journeys, explore the vehicle categories planned for the Go Istanbul fleet.</p></div>
 <div class="vehicles">
@@ -62,5 +66,56 @@ document.getElementById("transferForm").addEventListener("submit",e=>{e.preventD
 document.getElementById("year").textContent=new Date().getFullYear();
 setLang("en");
 </script>
-</body>
+<script>
+(function(){
+ const form=document.getElementById('transferForm'); if(!form)return;
+ const msg=document.getElementById('formMessage');
+ const submit=form.querySelector('button[type="submit"]');
+ const dict={
+ en:{name:'FULL NAME',phone:'PHONE / WHATSAPP',email:'EMAIL (OPTIONAL)',nameph:'Your full name',phoneph:'+90 5xx xxx xx xx',emailph:'you@example.com',choose:'Please choose a vehicle category below first.',sending:'Sending your request…',ok:'Request received. Your reference is ',fail:'We could not send your request. Please check your details and try again.',limit:'Too many requests. Please try again later.',notice:'Request received · Our team will confirm availability and price. Payment is not connected.'},
+ tr:{name:'AD SOYAD',phone:'TELEFON / WHATSAPP',email:'E-POSTA (İSTEĞE BAĞLI)',nameph:'Adınız soyadınız',phoneph:'+90 5xx xxx xx xx',emailph:'ornek@eposta.com',choose:'Lütfen önce aşağıdan araç kategorisi seçin.',sending:'Talebiniz gönderiliyor…',ok:'Talebiniz alındı. Referans numaranız: ',fail:'Talebiniz gönderilemedi. Bilgileri kontrol edip tekrar deneyin.',limit:'Çok fazla talep gönderildi. Lütfen daha sonra tekrar deneyin.',notice:'Talep formu · Ekibimiz uygunluk ve fiyatı teyit edecektir. Ödeme bağlantısı henüz yoktur.'},
+ ru:{name:'ИМЯ И ФАМИЛИЯ',phone:'ТЕЛЕФОН / WHATSAPP',email:'ЭЛЕКТРОННАЯ ПОЧТА (НЕОБЯЗАТЕЛЬНО)',nameph:'Ваше имя',phoneph:'+90 5xx xxx xx xx',emailph:'you@example.com',choose:'Сначала выберите категорию автомобиля ниже.',sending:'Отправка запроса…',ok:'Запрос принят. Номер заявки: ',fail:'Не удалось отправить запрос. Проверьте данные и попробуйте снова.',limit:'Слишком много запросов. Попробуйте позже.',notice:'Запрос на трансфер · Команда подтвердит наличие и цену. Оплата не подключена.'},
+ ar:{name:'الاسم الكامل',phone:'الهاتف / واتساب',email:'البريد الإلكتروني (اختياري)',nameph:'اسمك الكامل',phoneph:'+90 5xx xxx xx xx',emailph:'you@example.com',choose:'يرجى اختيار فئة المركبة أولاً من الأسفل.',sending:'جارٍ إرسال الطلب…',ok:'تم استلام الطلب. رقم المرجع: ',fail:'تعذر إرسال الطلب. تحقق من البيانات وحاول مرة أخرى.',limit:'طلبات كثيرة جداً. يرجى المحاولة لاحقاً.',notice:'طلب نقل · سيؤكد الفريق التوافر والسعر. الدفع غير متصل.'},
+ es:{name:'NOMBRE COMPLETO',phone:'TELÉFONO / WHATSAPP',email:'CORREO (OPCIONAL)',nameph:'Tu nombre completo',phoneph:'+90 5xx xxx xx xx',emailph:'you@example.com',choose:'Primero selecciona una categoría de vehículo abajo.',sending:'Enviando solicitud…',ok:'Solicitud recibida. Tu referencia es ',fail:'No se pudo enviar la solicitud. Revisa los datos e inténtalo de nuevo.',limit:'Demasiadas solicitudes. Inténtalo más tarde.',notice:'Solicitud de traslado · El equipo confirmará disponibilidad y precio. El pago no está conectado.'}
+ };
+ function words(){return dict[document.documentElement.lang]||dict.en}
+ function setCopy(){const d=words();const labels=form.querySelectorAll('.fields[style] .field label');const inputs=['customerName','customerPhone','customerEmail'];inputs.forEach((id,i)=>{const el=document.getElementById(id);if(!el)return;const label=el.parentElement.querySelector('label');label.textContent=[d.name,d.phone,d.email][i];el.placeholder=[d.nameph,d.phoneph,d.emailph][i];});const note=document.querySelector('[data-i18n="prototype"]');if(note)note.textContent=d.notice;}
+ document.getElementById('language').addEventListener('change',setCopy);setCopy();
+ let vehicle='';
+ document.querySelectorAll('[data-vehicle]').forEach(btn=>btn.addEventListener('click',()=>{vehicle=btn.dataset.vehicle;form.dataset.vehicle=vehicle;},true));
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();e.stopImmediatePropagation();
+  const d=words();const required=['pickup','dropoff','date','time','customerName','customerPhone'];
+  if(document.getElementById('returnDate').required)required.push('returnDate','returnTime');
+  if(required.some(id=>!document.getElementById(id).value.trim())){msg.textContent=d.fail;msg.classList.add('show');return;}
+  if(!vehicle){msg.textContent=d.choose;msg.classList.add('show');document.getElementById('fleet').scrollIntoView({behavior:'smooth'});return;}
+  const payload={
+   tripType:document.querySelector('[data-trip].active')?.dataset.trip||'one',
+   pickup:document.getElementById('pickup').value,
+   dropoff:document.getElementById('dropoff').value,
+   date:document.getElementById('date').value,
+   time:document.getElementById('time').value,
+   returnDate:document.getElementById('returnDate').value,
+   returnTime:document.getElementById('returnTime').value,
+   passengers:Number(document.getElementById('passengers').value),
+   luggage:Number(document.getElementById('bags').value),
+   flightNumber:document.getElementById('flight').value.trim(),
+   vehicle,
+   name:document.getElementById('customerName').value.trim(),
+   phone:document.getElementById('customerPhone').value.trim(),
+   email:document.getElementById('customerEmail').value.trim(),
+   language:document.documentElement.lang||'en'
+  };
+  submit.disabled=true;const old=submit.textContent;submit.textContent=d.sending;msg.textContent='';
+  try{
+   const response=await fetch('/api/bookings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+   const result=await response.json();
+   if(!response.ok){msg.textContent=response.status===429?d.limit:d.fail;msg.classList.add('show');return;}
+   msg.textContent=d.ok+result.reference;msg.classList.add('show');form.dataset.reference=result.reference;
+   submit.textContent=d.ok+result.reference;
+  }catch(err){msg.textContent=d.fail;msg.classList.add('show');}
+  finally{submit.disabled=false;if(!form.dataset.reference)submit.textContent=old;}
+ },true);
+})();
+</script></body>
 </html>
