@@ -5,7 +5,7 @@ workers_dev = true
 
 [[kv_namespaces]]
 binding = "TRANSFERS"
-id = "REPLACE_WITH_ISOLATED_KV_NAMESPACE_ID"
+id = "ebe1231016544f558c4c27e41473be3a"
 
 [vars]
 APP_ENV = "preview"
