@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 const html = readFileSync(new URL("index.html", root), "utf8");
 const worker = readFileSync(new URL("worker.js", root), "utf8");
-const admin = readFileSync(new URL("../../cloudflare-workers/goistambul-rezervasyon/worker.js", root), "utf8");
+const admin = readFileSync(new URL("../cloudflare-workers/goistambul-rezervasyon/worker.js", root), "utf8");
 const wrangler = readFileSync(new URL("wrangler.toml", root), "utf8");
 for (const locale of ["en","tr","ru","ar","es"]) assert.match(html, new RegExp('value="'+locale+'"'));
 for (const id of ["pickup","dropoff","date","time","customerName","customerPhone","customerEmail"]) assert.ok(html.includes('id="'+id+'"'), "missing form field: "+id);
@@ -13,7 +13,7 @@ assert.ok(!worker.includes("adminPage") && !worker.includes('path==="/admin"'), 
 assert.ok(admin.includes("Havalimanı Transferleri"), "existing admin navigation tab missing");
 assert.ok(admin.includes("/admin/transfers/update"), "existing admin update route missing");
 assert.ok(admin.includes('tab")==="transfers"'), "existing admin tab route missing");
-assert.ok(admin.includes('name:"TRANSFERS"'), "admin transfer KV binding declaration missing");
+assert.ok(admin.includes("allTransfers(env)") && admin.includes('prefix:"booking:"'), "admin reads transfer requests from the dedicated KV binding");
 assert.ok(wrangler.includes('binding = "TRANSFERS"'));
 assert.ok(wrangler.includes("ebe1231016544f558c4c27e41473be3a"));
 console.log("Go Istanbul Transfer integration smoke checks passed.");
