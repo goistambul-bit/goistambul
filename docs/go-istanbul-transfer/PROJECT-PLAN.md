@@ -83,3 +83,11 @@ Target integration path: /airport-transfer (localized consistently with current 
 - No production booking data or secrets are used by previews.
 - All affected routes, forms, translations and responsive layouts pass tests.
 - Deployment and production routing changes remain out of scope until separately reviewed and approved.
+
+
+## Admin integration update (2026-12-24)
+- No separate transfer admin panel: removed from the customer Worker.
+- Existing `goistambul-rezervasyon` admin at `/admin` now includes `Havalimanı Transferleri` tab.
+- Existing admin authentication is reused; transfer data is read from the dedicated `GO_ISTANBUL_TRANSFER_PREVIEW` KV through the `TRANSFERS` binding.
+- Staff can update status, record quoted price/currency and internal note, contact customers via WhatsApp, filter and export CSV.
+- Existing tour reservations remain in the original `RESERVATIONS` KV namespace.
