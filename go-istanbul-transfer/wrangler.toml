@@ -1,0 +1,11 @@
+name = "go-istanbul-transfer"
+main = "worker.js"
+compatibility_date = "2026-12-24"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "TRANSFERS"
+id = "REPLACE_WITH_ISOLATED_KV_NAMESPACE_ID"
+
+[vars]
+APP_ENV = "preview"
