@@ -1,0 +1,21 @@
+name: Go Istanbul Transfer checks
+on:
+  push:
+    branches: [feature/go-istanbul-transfer]
+  pull_request:
+    branches: [cloudflare-live-snapshot-2026-12-24]
+    paths:
+      - "go-istanbul-transfer/**"
+      - ".github/workflows/go-istanbul-transfer.yml"
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker syntax
+        run: node --check go-istanbul-transfer/worker.js
+      - name: Run static smoke checks
+        run: node go-istanbul-transfer/tests/smoke.mjs
