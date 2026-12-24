@@ -1,26 +1,31 @@
-# Go Istanbul Transfer — UI Prototype
+# Go Istanbul Transfer
 
-This folder contains the first isolated customer-facing UI prototype for the airport transfer project.
-
-## Preview locally
-Open `index.html` in a modern browser. No build step or package installation is required.
+A standalone, isolated Cloudflare Worker application for private airport-transfer requests.
 
 ## Included
-- Responsive desktop and mobile layout
-- Five locale options matching the current reservation Worker: English, Turkish, Russian, Arabic and Spanish
-- One-way / round-trip form interaction
-- Istanbul Airport (IST) and Sabiha Gökçen Airport (SAW) as pickup options
-- Passenger, luggage, date, time and optional flight-number fields
-- Economy, Business and VIP Minivan concept cards
-- Accessible labels, status feedback and reduced-motion handling
+- Responsive five-language customer interface (EN/TR/RU/AR/ES).
+- One-way and return journey requests.
+- Customer contact details, route, date/time, flight number, passenger and luggage counts.
+- Economy, Business and VIP Minivan vehicle-category selection.
+- Server-side validation, per-IP request throttling and unique request references.
+- Private KV storage with one-year retention.
+- Password-protected admin panel at `/admin` to review and update request status.
+- Health endpoint at `/api/health`.
 
-## Important limitations
-- This is a front-end design prototype only.
-- It does not create or transmit a booking.
-- It does not calculate prices or confirm vehicle availability.
-- Payment, maps/autocomplete, flight tracking, email/SMS/WhatsApp, authentication and admin tools are not connected.
-- Vehicle capacity examples are indicative and must be validated against the actual fleet.
-- Do not deploy this folder to the production domain or connect it to production booking data.
+## Preview deployment
+The preview is hosted on its own `workers.dev` hostname. It is not attached to `goistambul.com`, does not share production KV namespaces, and does not modify existing Workers, Pages, routes, DNS or secrets.
 
-## Next development phase
-Review the design and content, then define isolated backend endpoints, validated fleet/pricing data, test-only storage, payment sandbox and operational workflows before implementing a real booking flow.
+## Required Cloudflare configuration
+- KV binding: `TRANSFERS` (dedicated namespace for this app only).
+- Secret binding: `ADMIN_PASSWORD` (never commit this value to Git).
+- `workers_dev = true`; no custom domain or production route.
+
+## Important operational limits
+- A submitted request is a request, not a confirmed booking.
+- The team must manually verify fleet availability and quote the final price.
+- No payment gateway, email/SMS/WhatsApp notifications, maps autocomplete, live flight tracking or driver dispatch is connected yet.
+- No vehicle price or capacity is represented as a guaranteed offer.
+- Do not attach this Worker to the live domain until the separate preview is accepted and operational credentials/integrations are configured.
+
+## Local check
+`node --check worker.js` (requires Node.js). The worker is designed for the Cloudflare Workers runtime.
