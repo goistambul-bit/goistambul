@@ -1,31 +1,38 @@
 # Go Istanbul Transfer
 
-A standalone, isolated Cloudflare Worker application for private airport-transfer requests.
+Standalone, isolated Cloudflare Worker application for private airport-transfer requests.
+
+## Live preview
+- Customer page: https://go-istanbul-transfer.goistambul.workers.dev/
+- Admin panel: https://go-istanbul-transfer.goistambul.workers.dev/admin
+- Health check: https://go-istanbul-transfer.goistambul.workers.dev/api/health
 
 ## Included
-- Responsive five-language customer interface (EN/TR/RU/AR/ES).
-- One-way and return journey requests.
-- Customer contact details, route, date/time, flight number, passenger and luggage counts.
-- Economy, Business and VIP Minivan vehicle-category selection.
-- Server-side validation, per-IP request throttling and unique request references.
-- Private KV storage with one-year retention.
-- Password-protected admin panel at `/admin` to review and update request status.
-- Health endpoint at `/api/health`.
+- Responsive customer interface in English, Turkish, Russian, Arabic and Spanish.
+- One-way and return journeys; IST, SAW or hotel/address pickup; destination, date/time and optional flight number.
+- Customer name, phone/WhatsApp and optional email.
+- Economy, Business and VIP Minivan category selection with server-enforced passenger and luggage limits.
+- Server-side validation, per-IP request throttling, unique request references and isolated KV storage (one-year retention).
+- Password-protected admin panel for reviewing requests and setting Pending / Confirmed / Cancelled status.
+- Security headers, same-origin check for admin updates, and health endpoint.
 
-## Preview deployment
-The preview is hosted on its own `workers.dev` hostname. It is not attached to `goistambul.com`, does not share production KV namespaces, and does not modify existing Workers, Pages, routes, DNS or secrets.
+## Cloudflare isolation
+- Worker: `go-istanbul-transfer`
+- workers.dev only; no custom domain or production route.
+- Dedicated KV namespace: `GO_ISTANBUL_TRANSFER_PREVIEW`
+- No access to the live `BOOKINGS` or `goistambul_reservations` namespaces.
+- Existing Pages project, production Workers, DNS, routes, secrets and live domain are unchanged.
 
-## Required Cloudflare configuration
-- KV binding: `TRANSFERS` (dedicated namespace for this app only).
-- Secret binding: `ADMIN_PASSWORD` (never commit this value to Git).
-- `workers_dev = true`; no custom domain or production route.
+## Admin access
+The preview admin uses HTTP Basic authentication. The password is delivered separately in the setup message; the verifier is held in Cloudflare Worker bindings and the plaintext password is not committed to GitHub. Use any username and the supplied password.
 
-## Important operational limits
-- A submitted request is a request, not a confirmed booking.
-- The team must manually verify fleet availability and quote the final price.
-- No payment gateway, email/SMS/WhatsApp notifications, maps autocomplete, live flight tracking or driver dispatch is connected yet.
-- No vehicle price or capacity is represented as a guaranteed offer.
-- Do not attach this Worker to the live domain until the separate preview is accepted and operational credentials/integrations are configured.
+## Operational limits
+- A form submission creates a **pending request**, not a confirmed reservation.
+- Staff must manually confirm the actual vehicle, fleet availability and final price.
+- No payment gateway, email/SMS/WhatsApp notifications, maps autocomplete, flight tracking or driver dispatch is connected.
+- Vehicle capacities shown are design categories and enforced as conservative request limits; final vehicle assignment remains manual.
+- Do not attach this Worker to the live domain until the preview is accepted and all operational integrations are configured.
 
-## Local check
-`node --check worker.js` (requires Node.js). The worker is designed for the Cloudflare Workers runtime.
+## Local checks
+- `node --check go-istanbul-transfer/worker.js`
+- `node go-istanbul-transfer/tests/smoke.mjs`
