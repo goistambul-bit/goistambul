@@ -96,6 +96,9 @@ html=html.replace("</head>", `<style id="gi-button-final">
 .gi-book,.gi-bar .gi-book,.gi-button-final-book{background:linear-gradient(120deg,#f5d36c,#c89a27)!important;color:#10182b!important;border:1px solid #ffe7a0!important;font-weight:850!important}
 .btn:hover,a.btn:hover,.button:hover,a[role="button"]:hover,button:hover,.gi-pay:hover,.gi-later:hover,#giCruiseFab:hover,.gi-book:hover{transform:translateY(-2px)!important;filter:brightness(1.06)!important}
 @media(prefers-reduced-motion:reduce){.btn,a.btn,.button,a[role="button"],button,input[type="submit"],input[type="button"],.gi-pay,.gi-later,#giCruiseFab,.gi-book{animation:none!important;transition:none!important}}
+/* Remove the fixed bottom price / countdown / BOOK NOW strip only */
+.gi-bar{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+body{padding-bottom:0!important}
 </style></head>`);
 var hs=html.indexOf("</head>");
 if(hs>=0)html=html.slice(0,hs)+BREAD+ORG+STYLE+THEME_CSS+html.slice(hs);
