@@ -82,7 +82,7 @@ setLang("en");
  function setCopy(){const d=words();const labels=form.querySelectorAll('.fields[style] .field label');const inputs=['customerName','customerPhone','customerEmail'];inputs.forEach((id,i)=>{const el=document.getElementById(id);if(!el)return;const label=el.parentElement.querySelector('label');label.textContent=[d.name,d.phone,d.email][i];el.placeholder=[d.nameph,d.phoneph,d.emailph][i];});const note=document.querySelector('[data-i18n="prototype"]');if(note)note.textContent=d.notice;}
  document.getElementById('language').addEventListener('change',setCopy);setCopy();
  let vehicle='';
- document.querySelectorAll('[data-vehicle]').forEach(btn=>btn.addEventListener('click',()=>{vehicle=btn.dataset.vehicle;form.dataset.vehicle=vehicle;},true));
+ document.querySelectorAll('[data-vehicle]').forEach(btn=>btn.addEventListener('click',()=>{vehicle=btn.dataset.vehicle;form.dataset.vehicle=vehicle;const max=vehicle==='VIP Minivan'?7:3;const bagMax=vehicle==='Economy'?2:vehicle==='Business'?3:7;['passengers','bags'].forEach((id,i)=>{const select=document.getElementById(id),limit=i===0?max:bagMax;Array.from(select.options).forEach(o=>o.disabled=Number(o.value)>limit);if(Number(select.value)>limit)select.value=String(limit);});},true));
  form.addEventListener('submit',async e=>{
   e.preventDefault();e.stopImmediatePropagation();
   const d=words();const required=['pickup','dropoff','date','time','customerName','customerPhone'];
