@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "goistambul-premium-airport-transfer",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "r2_buckets": [
+    {
+      "binding": "VEHICLES",
+      "bucket_name": "goistambul-vehicle-images"
+    }
+  ]
+}

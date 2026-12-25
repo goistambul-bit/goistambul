@@ -1,0 +1,32 @@
+{
+  "vito": {
+    "file": "assets/vito.png",
+    "r2_key": "vito 3.png",
+    "label": "Mercedes-Benz Vito",
+    "capacity": "1–8 kişi"
+  },
+  "sprinter": {
+    "file": "assets/sprinter.png",
+    "r2_key": "sıprıntır hd.png",
+    "label": "Mercedes-Benz Sprinter",
+    "capacity": "8–16 kişi"
+  },
+  "minibus": {
+    "file": "assets/minibus.png",
+    "r2_key": "sıprıntur 2.png",
+    "label": "Minibüs",
+    "capacity": "16–27 kişi"
+  },
+  "midibus": {
+    "file": "assets/midibus.png",
+    "r2_key": "otobüs a.png",
+    "label": "Midibüs",
+    "capacity": "27–35 kişi"
+  },
+  "bus": {
+    "file": "assets/bus.png",
+    "r2_key": "otobüs.png",
+    "label": "Büyük otobüs",
+    "capacity": "40–55 kişi"
+  }
+}
