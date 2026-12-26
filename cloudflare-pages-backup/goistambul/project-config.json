@@ -1,0 +1,51 @@
+{
+  "name": "goistambul",
+  "domains": [
+    "goistambul.pages.dev",
+    "goistambul.com",
+    "www.goistambul.com"
+  ],
+  "source": {
+    "provider": "github",
+    "owner": "goistambul-bit",
+    "repository": "goistambul",
+    "production_branch": "main",
+    "automatic_deployments": false,
+    "preview_deployments": "none"
+  },
+  "build": {
+    "command": "",
+    "destination_dir": ".",
+    "compatibility_date": "2026-11-01",
+    "compatibility_flags": [],
+    "build_image_major_version": 3
+  },
+  "bindings": {
+    "kv_namespaces": {
+      "BOOKINGS": "91edb192708c46f09160e33d0b280ff9",
+      "REVIEWS": "ac66743637b54b6a9a728f457ae24de7"
+    },
+    "services": {
+      "MAILER": "goistambul-mailer"
+    }
+  },
+  "secrets": [
+    "REVIEWS_ADMIN_KEY (value intentionally excluded)"
+  ],
+  "latest_deployment": {
+    "id": "0a8d9121-4726-40fb-9931-843e0d62b813",
+    "created_on": "2026-12-26T20:09:59.815Z",
+    "commit": "ed78bc35280d2ef62902291f207f4184b7de3612",
+    "status": "success",
+    "url": "https://0a8d9121.goistambul.pages.dev"
+  },
+  "canonical_domain_deployment": {
+    "id": "354603fd-d07c-4c51-9829-1196d9d70aac",
+    "aliases": [
+      "https://goistambul.com",
+      "https://www.goistambul.com"
+    ],
+    "message": "v3 production: currency switcher and daily /api/rates"
+  },
+  "note": "This is configuration metadata only. It is not the complete Pages asset bundle. Secret values and live KV contents are intentionally excluded."
+}
